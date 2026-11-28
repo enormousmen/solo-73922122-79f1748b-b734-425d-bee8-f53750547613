@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VLAN 换网演练 · 二层交换机</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>VLAN 换网演练</h1>
+      <p class="subtitle">
+        预置 VLAN {{ preset_vlans|join(' / ') }} · 每个出口最多 {{ queue_limit }} 帧 ·
+        按 VLAN 学习，最近一次入口为准
+      </p>
+    </div>
+    <div class="topbar-actions">
+      <button id="refresh-btn" class="btn ghost" type="button">刷新状态</button>
+      <button id="reset-btn" class="btn danger" type="button">重置演练</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel send-panel">
+      <h2>发送一帧</h2>
+      <form id="send-form" autocomplete="off">
+        <label>入口端口
+          <select id="ingress-select" name="ingress">
+            {% for port in ports %}
+            <option value="{{ port }}">端口 {{ port }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>源 MAC
+          <input id="src-input" name="src" value="02:00:00:00:00:0a" spellcheck="false">
+        </label>
+        <label>目的 MAC
+          <input id="dst-input" name="dst" value="02:00:00:00:00:0b" spellcheck="false">
+        </label>
+        <p class="hint" id="ingress-hint"></p>
+        <button class="btn primary" type="submit">发送帧</button>
+      </form>
+      <div class="quickfill">
+        <span>快捷填入：</span>
+        <button class="chip" type="button" data-src="02:00:00:00:00:0a" data-dst="02:00:00:00:00:0b">A → B</button>
+        <button class="chip" type="button" data-src="02:00:00:00:00:0b" data-dst="02:00:00:00:00:0a">B → A</button>
+        <button class="chip" type="button" data-src="02:00:00:00:00:0c" data-dst="02:00:00:00:00:ff">C → 未知</button>
+      </div>
+      <div id="send-feedback" class="feedback" aria-live="polite"></div>
+    </section>
+
+    <section class="panel ports-panel">
+      <div class="panel-head">
+        <h2>端口</h2>
+        <span class="legend">
+          <span class="badge known">已知单播</span>
+          <span class="badge flood">泛洪</span>
+          <span class="badge paused">已暂停</span>
+        </span>
+      </div>
+      <div id="ports-grid" class="ports-grid"></div>
+    </section>
+
+    <section class="panel fdb-panel">
+      <div class="panel-head">
+        <h2>MAC 学习表</h2>
+        <span class="muted" id="fdb-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>VLAN</th><th>MAC</th><th>学到于端口</th></tr></thead>
+          <tbody id="fdb-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel-head">
+        <h2>出帧与丢弃日志</h2>
+        <span class="muted">最新在上，最多保留 200 条</span>
+      </div>
+      <ol id="event-log" class="event-log"></ol>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

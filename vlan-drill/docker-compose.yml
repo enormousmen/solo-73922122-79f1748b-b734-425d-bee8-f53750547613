@@ -1,0 +1,11 @@
+services:
+  vlan-drill:
+    build: .
+    image: vlan-drill:latest
+    container_name: vlan-drill
+    ports:
+      - "8000:8000"
+    environment:
+      # 预置拓扑：端口 1-3 在 VLAN 10，端口 4-5 在 VLAN 20
+      VLAN_DRILL_PORTS: "1:10,2:10,3:10,4:20,5:20"
+    restart: unless-stopped
